@@ -1,4 +1,4 @@
-import { ChevronLeft, Compass, Home, Library, Plus, Search } from 'lucide-react'
+import { Album, ChevronLeft, Compass, Home, Library, ListMusic, Plus, Search, UserRoundCog } from 'lucide-react'
 import { useState } from 'react'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
@@ -20,6 +20,16 @@ const navItems = [
   { to: '/library', label: 'Your Library', icon: Library },
   { to: '/discover', label: 'Discover', icon: Compass },
 ]
+const adminItems = [
+  { to: '/admin/applications', label: 'Artist applications', icon: UserRoundCog },
+  { to: '/admin/songs', label: 'Review songs', icon: ListMusic },
+  { to: '/admin/albums', label: 'Review albums', icon: Album },
+]
+const artistItems = [
+  { to: '/studio/profile', label: 'Artist profile', icon: UserRoundCog },
+  { to: '/studio/songs', label: 'Manage songs', icon: ListMusic },
+  { to: '/studio/albums', label: 'Manage albums', icon: Album },
+]
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const [createOpen, setCreateOpen] = useState(false)
@@ -27,6 +37,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   const navigate = useNavigate()
   const createPlaylist = () => (guest ? navigate('/login') : setCreateOpen(true))
   const currentUser = useCurrentUser()
+  const role = currentUser.data?.role
   const playlists = usePlaylists()
   const ownPlaylists =
     playlists.data?.filter((playlist) => playlist.ownerId === currentUser.data?.id) ?? []
@@ -76,6 +87,20 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
             </NavLink>
           ))}
         </nav>
+        {(role === 'ADMIN' || role === 'ARTIST') && (
+          <>
+            <div className="sidebar-divider" />
+            {!collapsed && <span className="caption sidebar-section-label">{role === 'ADMIN' ? 'Administration' : 'Artist tools'}</span>}
+            <nav className="sidebar-nav" aria-label={role === 'ADMIN' ? 'Administration' : 'Artist tools'}>
+              {(role === 'ADMIN' ? adminItems : artistItems).map(({ to, label, icon: Icon }) => (
+                <NavLink key={to} to={to} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`} title={collapsed ? label : undefined}>
+                  <Icon size={19} />
+                  {!collapsed && <span className="nav-label">{label}</span>}
+                </NavLink>
+              ))}
+            </nav>
+          </>
+        )}
         <div className="sidebar-playlists">
           <div className="sidebar-divider" />
           <div className="playlist-head">

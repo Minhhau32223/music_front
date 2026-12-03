@@ -79,6 +79,8 @@ export const workspaceApi = {
     (
       await apiClient.get<ArtistApplicationDto[]>('/admin/artist-applications', { signal })
     ).data.map(mapApplication),
+  allApplications: async (signal?: AbortSignal) =>
+    (await apiClient.get<ArtistApplicationDto[]>('/admin/artist-applications/all', { signal })).data.map(mapApplication),
   application: async (id: number, signal?: AbortSignal) =>
     mapApplication(
       (await apiClient.get<ArtistApplicationDto>(`/admin/artist-applications/${id}`, { signal }))
@@ -88,6 +90,8 @@ export const workspaceApi = {
     (await apiClient.get<ArtistContentDto[]>(`/admin/${kind}/pending`, { signal })).data.map(
       mapContent,
     ),
+  allContent: async (kind: ContentKind, signal?: AbortSignal) =>
+    (await apiClient.get<ArtistContentDto[]>(`/admin/${kind}/all`, { signal })).data.map(mapContent),
   review: async (
     kind: ReviewKind,
     id: number,

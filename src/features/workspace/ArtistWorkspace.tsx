@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
+import { useLocation } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Modal } from '@/components/ui/Modal'
@@ -192,11 +193,13 @@ function ContentList({ kind }: { kind: ContentKind }) {
   )
 }
 export function ArtistWorkspace() {
+  const location = useLocation()
+  const section = location.pathname.endsWith('/songs') ? 'songs' : location.pathname.endsWith('/albums') ? 'albums' : 'profile'
   const profile = useQuery(profileQuery())
   const save = useWorkspaceMutation(workspaceApi.updateProfile, 'artist')
   return (
     <div className="page workspace-page">
-      <h1>Artist studio</h1>
+      <h1>{section === 'profile' ? 'Artist profile' : section === 'songs' ? 'Manage songs' : 'Manage albums'}</h1>
       <WorkspaceState
         pending={profile.isPending}
         error={profile.error}
@@ -238,12 +241,8 @@ export function ArtistWorkspace() {
           {save.isSuccess && <p role="status">Profile saved.</p>}
         </form>
       )}
-      {profile.isSuccess && (
-        <>
-          <ContentList kind="albums" />
-          <ContentList kind="songs" />
-        </>
-      )}
+      {profile.isSuccess && section === 'albums' && <ContentList kind="albums" />}
+      {profile.isSuccess && section === 'songs' && <ContentList kind="songs" />}
     </div>
   )
 }

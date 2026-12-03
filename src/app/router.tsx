@@ -118,12 +118,20 @@ export const router = createBrowserRouter([
                 element: <RoleRoute role="ARTIST" />,
                 children: [
                   {
-                    path: 'studio',
+                    path: 'studio/profile',
                     element: (
                       <LazyPage>
                         <ArtistWorkspace />
                       </LazyPage>
                     ),
+                  },
+                  {
+                    path: 'studio/songs',
+                    element: <LazyPage><ArtistWorkspace /></LazyPage>,
+                  },
+                  {
+                    path: 'studio/albums',
+                    element: <LazyPage><ArtistWorkspace /></LazyPage>,
                   },
                 ],
               },
@@ -131,12 +139,20 @@ export const router = createBrowserRouter([
                 element: <RoleRoute role="ADMIN" />,
                 children: [
                   {
-                    path: 'admin',
+                    path: 'admin/applications',
                     element: (
                       <LazyPage>
                         <AdminWorkspace />
                       </LazyPage>
                     ),
+                  },
+                  {
+                    path: 'admin/songs',
+                    element: <LazyPage><AdminWorkspace /></LazyPage>,
+                  },
+                  {
+                    path: 'admin/albums',
+                    element: <LazyPage><AdminWorkspace /></LazyPage>,
                   },
                 ],
               },

@@ -18,7 +18,7 @@ export function useLogout() {
       clearRecentSearches()
       queryClient.clear()
       showToast('You have been signed out.', 'success')
-      navigate('/login', { replace: true })
+      navigate('/home', { replace: true })
     },
   })
 }

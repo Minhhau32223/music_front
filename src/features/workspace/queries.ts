@@ -34,8 +34,8 @@ export const moderationQuery = (kind: ReviewKind) =>
     queryKey: [...workspaceKeys.admin, kind],
     queryFn: async ({ signal }): Promise<(ArtistApplication | ArtistContent)[]> =>
       kind === 'artist-applications'
-        ? workspaceApi.pendingApplications(signal)
-        : workspaceApi.pendingContent(kind, signal),
+        ? workspaceApi.allApplications(signal)
+        : workspaceApi.allContent(kind, signal),
   })
 
 export function useWorkspaceMutation<T, R>(
