@@ -51,7 +51,7 @@ function ContentEditor({
             {
               name: String(values.get('name')),
               lyrics: String(values.get('lyrics') ?? ''),
-              albumId: kind === 'songs' ? Number(values.get('albumId')) : undefined,
+              albumId: kind === 'songs' && values.get('albumId') ? Number(values.get('albumId')) : undefined,
               description: String(values.get('description') ?? ''),
               bgColor: String(values.get('bgColor') ?? ''),
               image: image?.size ? image : undefined,
@@ -72,10 +72,8 @@ function ContentEditor({
             </label>
             <label className="field">
               Album
-              <select name="albumId" required defaultValue={item?.albumId ?? ''}>
-                <option value="" disabled>
-                  Choose your album
-                </option>
+              <select name="albumId" defaultValue={item?.albumId ?? ''}>
+                <option value="">Single (no album)</option>
                 {albums.map((album) => (
                   <option key={album.id} value={album.id}>
                     {album.name}
@@ -135,11 +133,14 @@ function ContentList({ kind }: { kind: ContentKind }) {
       <ul className="workspace-list">
         {query.data?.map((item) => (
           <li key={item.id}>
-            <h3>{item.name}</h3>
+            <div className="workspace-content-heading">
+              <img src={item.image} alt="" width={56} height={56} style={{ objectFit: 'cover', borderRadius: 8 }} />
+              <h3>{item.name}</h3>
+            </div>
             <p>{statusLabel[item.status]}</p>
             {item.rejectionReason && <p>{item.rejectionReason}</p>}
             <div className="modal-actions">
-              {['DRAFT', 'REJECTED', 'PUBLISHED'].includes(item.status) && (
+              {['DRAFT', 'REJECTED'].includes(item.status) && (
                 <Button variant="secondary" onClick={() => setEditor(item)}>
                   Edit
                 </Button>
@@ -227,13 +228,7 @@ export function ArtistWorkspace() {
             pattern=".*\S.*"
           />
           <Input name="bio" label="Bio" defaultValue={profile.data.bio} required pattern=".*\S.*" />
-          <Input
-            name="profileImage"
-            label="Profile image URL"
-            type="url"
-            defaultValue={profile.data.profileImage}
-            required
-          />
+          <Input name="profileImage" label="Profile image URL" type="url" defaultValue={profile.data.profileImage} required hint="Paste a public image URL. This profile endpoint accepts JSON, while album and song artwork support file uploads." />
           <WorkspaceError error={save.error} />
           <Button type="submit" loading={save.isPending}>
             Save profile
