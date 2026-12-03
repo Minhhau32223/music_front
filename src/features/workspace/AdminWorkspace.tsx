@@ -12,8 +12,8 @@ import type { ArtistApplication, ArtistContent, ReviewKind } from './types'
 
 type ReviewItem = ArtistApplication | ArtistContent
 function ReviewQueue({ kind }: { kind: ReviewKind }) {
-  const query = useQuery(moderationQuery(kind))
-  const [filter, setFilter] = useState('pending')
+  const [filter, setFilter] = useState('PENDING')
+  const query = useQuery(moderationQuery(kind, filter))
   const [decision, setDecision] = useState<{
     item: ReviewItem
     action: 'approve' | 'reject' | 'disable'
@@ -30,13 +30,7 @@ function ReviewQueue({ kind }: { kind: ReviewKind }) {
     }) => workspaceApi.review(kind, id, action, reason),
     'admin',
   )
-  const items = (query.data ?? []).filter((item) => {
-    if (filter === 'all') return true
-    if (filter === 'pending') return ['PENDING', 'PENDING_REVIEW'].includes(item.status)
-    if (filter === 'approved') return ['APPROVED', 'PUBLISHED'].includes(item.status)
-    if (filter === 'rejected') return item.status === 'REJECTED'
-    return item.status === 'DISABLED'
-  })
+  const items = query.data ?? []
   return (
     <section>
       <h2>
@@ -49,11 +43,11 @@ function ReviewQueue({ kind }: { kind: ReviewKind }) {
       <label className="field">
         Status
         <select value={filter} onChange={(event) => setFilter(event.target.value)}>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-          {kind !== 'artist-applications' && <option value="disabled">Disabled</option>}
-          <option value="all">All statuses</option>
+          <option value="PENDING">Pending</option>
+          <option value={kind === 'artist-applications' ? 'APPROVED' : 'PUBLISHED'}>Approved</option>
+          <option value="REJECTED">Rejected</option>
+          {kind !== 'artist-applications' && <option value="DISABLED">Disabled</option>}
+          <option value="ALL">All statuses</option>
         </select>
       </label>
       <WorkspaceState

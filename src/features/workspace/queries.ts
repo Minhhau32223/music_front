@@ -28,14 +28,16 @@ export const contentQuery = (kind: 'songs' | 'albums') =>
     queryKey: [...workspaceKeys.artist, kind],
     queryFn: ({ signal }) => workspaceApi.content(kind, signal),
   })
-export const moderationQuery = (kind: ReviewKind) =>
+export const moderationQuery = (kind: ReviewKind, status = 'ALL') =>
   queryOptions({
     ...policy,
-    queryKey: [...workspaceKeys.admin, kind],
+    queryKey: [...workspaceKeys.admin, kind, status],
     queryFn: async ({ signal }): Promise<(ArtistApplication | ArtistContent)[]> =>
-      kind === 'artist-applications'
-        ? workspaceApi.allApplications(signal)
-        : workspaceApi.allContent(kind, signal),
+      status === 'ALL'
+        ? kind === 'artist-applications'
+          ? workspaceApi.allApplications(signal)
+          : workspaceApi.allContent(kind, signal)
+        : workspaceApi.moderationByStatus(kind, status, signal),
   })
 
 export function useWorkspaceMutation<T, R>(

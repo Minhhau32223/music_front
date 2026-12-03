@@ -92,6 +92,12 @@ export const workspaceApi = {
     ),
   allContent: async (kind: ContentKind, signal?: AbortSignal) =>
     (await apiClient.get<ArtistContentDto[]>(`/admin/${kind}/all`, { signal })).data.map(mapContent),
+  moderationByStatus: async (kind: ReviewKind, status: string, signal?: AbortSignal) => {
+    const path = kind === 'artist-applications' ? '/admin/artist-applications' : `/admin/${kind}`
+    return (await apiClient.get<(ArtistApplicationDto | ArtistContentDto)[]>(`${path}/status/${status}`, { signal })).data.map((item) =>
+      'artistName' in item ? mapApplication(item) : mapContent(item),
+    )
+  },
   review: async (
     kind: ReviewKind,
     id: number,
