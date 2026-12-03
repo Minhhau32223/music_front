@@ -85,7 +85,14 @@ function ReviewQueue({ kind }: { kind: ReviewKind }) {
                 <th scope="row">{'artistName' in item ? item.artistName : item.name}</th>
                 <td>{statusLabel[item.status]}</td>
                 <td>
-                  {'bio' in item ? item.bio : `Artist #${item.artistId}`}
+                  {'bio' in item ? (
+                    <>
+                      {'profileImage' in item && (
+                        <img src={item.profileImage} alt={`${item.artistName} profile`} width={64} height={64} style={{ objectFit: 'cover', borderRadius: 8 }} />
+                      )}
+                      <p>{item.bio}</p>
+                    </>
+                  ) : `Artist #${item.artistId}`}
                   {item.rejectionReason && <p>{item.rejectionReason}</p>}
                   {'lyrics' in item && item.lyrics && (
                     <details>

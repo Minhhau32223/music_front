@@ -33,20 +33,21 @@ afterEach(() => {
 afterAll(() => server.close())
 
 describe('workspace contract', () => {
-  it('sends only application fields and maps null moderation metadata', async () => {
+  it('sends artist application as multipart and maps null moderation metadata', async () => {
+    const profileImage = new File(['image'], 'artist.png', { type: 'image/png' })
     server.use(
       http.post('http://localhost:8000/api/artist-applications', async ({ request }) => {
         expect(request.headers.get('authorization')).toBe('Bearer test')
         expect(request.headers.get('x-request-id')).toBeTruthy()
-        expect(await request.json()).toEqual({
-          artistName: 'Test',
-          bio: 'Bio',
-          profileImage: application.profileImage,
-        })
+        expect(request.headers.get('content-type')).toContain('multipart/form-data')
+        const form = await request.formData()
+        expect(form.get('artistName')).toBe('Test')
+        expect(form.get('bio')).toBe('Bio')
+        expect(form.get('profileImage')).toBeInstanceOf(File)
         return HttpResponse.json(application)
       }),
     )
-    expect(await workspaceApi.apply({ ...application, artistName: ' Test ' })).toMatchObject({
+    expect(await workspaceApi.apply({ artistName: ' Test ', bio: 'Bio', profileImage })).toMatchObject({
       status: 'PENDING',
       reviewedAt: null,
     })

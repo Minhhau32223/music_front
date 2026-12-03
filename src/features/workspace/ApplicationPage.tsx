@@ -37,7 +37,7 @@ export function ApplicationPage() {
               {
                 artistName: String(data.get('artistName')),
                 bio: String(data.get('bio')),
-                profileImage: String(data.get('profileImage')),
+                profileImage: data.get('profileImage') as File,
               },
               { onSuccess: () => form.reset() },
             )
@@ -45,7 +45,7 @@ export function ApplicationPage() {
         >
           <Input name="artistName" label="Artist name" required pattern=".*\S.*" />
           <Input name="bio" label="Bio" required pattern=".*\S.*" />
-          <Input name="profileImage" label="Profile image URL" type="url" required />
+          <Input name="profileImage" label="Artist image" type="file" accept="image/*" required />
           <WorkspaceError error={mutation.error} />
           <Button type="submit" loading={mutation.isPending}>
             Submit application

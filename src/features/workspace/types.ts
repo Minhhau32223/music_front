@@ -39,7 +39,7 @@ export type ArtistContentDto = {
 }
 export type ArtistContent = ArtistContentDto
 export type ArtistProfile = { id: number; name: string; bio: string; profileImage: string }
-export type ApplicationInput = Pick<ArtistApplication, 'artistName' | 'bio' | 'profileImage'>
+export type ApplicationInput = { artistName: string; bio: string; profileImage: File }
 export type ContentKind = 'songs' | 'albums'
 export type ReviewKind = ContentKind | 'artist-applications'
 export type ContentInput = {

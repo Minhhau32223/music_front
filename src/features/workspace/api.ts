@@ -32,11 +32,17 @@ export const workspaceApi = {
   apply: async (input: ApplicationInput) =>
     mapApplication(
       (
-        await apiClient.post<ArtistApplicationDto>('/artist-applications', {
-          artistName: input.artistName.trim(),
-          bio: input.bio.trim(),
-          profileImage: input.profileImage.trim(),
-        })
+        await apiClient.post<ArtistApplicationDto>(
+          '/artist-applications',
+          (() => {
+            const form = new FormData()
+            form.set('artistName', input.artistName.trim())
+            form.set('bio', input.bio.trim())
+            form.set('profileImage', input.profileImage)
+            return form
+          })(),
+          { timeout: 120_000 },
+        )
       ).data,
     ),
   profile: async (signal?: AbortSignal) =>
